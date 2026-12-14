@@ -44,7 +44,19 @@
 
 /*------------------------------- variables ---------------------------------*/
 
-static LONG		*cleanvictim;
+/* Most pairs fail the radius test. Scan only the required fields in stack
+ * order, at the same precision as objstruct. Keep ycmax separate for
+ * full-stack eviction, which also runs with CLEAN disabled.
+ */
+typedef struct
+  {
+  double mx, my;
+  float a;
+  } cleangeomstruct;
+
+static cleangeomstruct *cleangeom;
+static int             *cleanycmax, cleancapacity;
+static LONG            *cleanvictim;
 
 objliststruct	*cleanobjlist;
 
@@ -59,8 +71,7 @@ VERSION 03/07/97
  ***/
 void	initclean(void)
   {
-  if (prefs.clean_flag)
-    QMALLOC(cleanvictim, LONG, prefs.clean_stacksize);
+  cleancapacity = 0;
   QMALLOC(cleanobjlist, objliststruct, 1);
   cleanobjlist->obj = NULL;
   cleanobjlist->plist = NULL;
@@ -81,9 +92,11 @@ VERSION 03/07/97
  ***/
 void	endclean(void)
   {
-  if (prefs.clean_flag)
-    free(cleanvictim);
-  free(cleanobjlist);
+  QFREE(cleanvictim);
+  QFREE(cleangeom);
+  QFREE(cleanycmax);
+  free(cleanobjlist->obj);
+  QFREE(cleanobjlist);
   return;
   }
 
@@ -112,15 +125,15 @@ int	clean(picstruct *field, picstruct *dfield, int objnb,
   ampin = objin->fdflux/(2*unitareain*objin->abcor);
   alphain = (pow(ampin/objin->dthresh, 1.0/beta)-1)*unitareain/objin->fdnpix;
   j=0;
-  obj = cleanobjlist->obj;
-  for (i=0; i<cleanobjlist->nobj; i++, obj++)
+  for (i=0; i<cleanobjlist->nobj; i++)
     {
-    dx = objin->mx - obj->mx;
-    dy = objin->my - obj->my;
-    rlim = objin->a+obj->a;
+    dx = objin->mx - cleangeom[i].mx;
+    dy = objin->my - cleangeom[i].my;
+    rlim = objin->a+cleangeom[i].a;
     rlim *= rlim;
     if (dx*dx+dy*dy<rlim*CLEAN_ZONE*CLEAN_ZONE)
       {
+      obj = &cleanobjlist->obj[i];
       if (obj->fdflux < objin->fdflux)
         {
         val = 1+alphain*(objin->cxx*dx*dx+objin->cyy*dy*dy+objin->cxy*dx*dy);
@@ -192,6 +205,24 @@ int	clean(picstruct *field, picstruct *dfield, int objnb,
   }
 
 
+/****************************** setcleanobj *********************************/
+/*
+Keep appends and swap removals in sync. mergeobject() changes raw bounds and
+fluxes, but leaves the centroid, major axis and computed ycmax unchanged.
+*/
+static void setcleanobj(int slot, const objstruct *obj)
+  {
+  cleanobjlist->obj[slot] = *obj;
+  cleanycmax[slot] = obj->ycmax;
+  if (prefs.clean_flag)
+    {
+    cleangeom[slot].mx = obj->mx;
+    cleangeom[slot].my = obj->my;
+    cleangeom[slot].a = obj->a;
+    }
+  }
+
+
 /******************************* addcleanobj ********************************/
 /*
 Add an object to the "cleanobjlist".
@@ -202,18 +233,24 @@ void	addcleanobj(objstruct *objin)
    int		margin, y;
    float	hh1,hh2;
 
-/*Update the object list */
-  if (cleanobjlist->nobj)
+/* Grow on demand and reuse slots until endclean(). sortit() evicts an
+ * object before insertion at the configured limit (16 to 65536).
+ */
+  if (cleanobjlist->nobj == cleancapacity)
     {
-    if (!(cleanobjlist->obj = (objstruct *)realloc(cleanobjlist->obj,
-		    (++cleanobjlist->nobj) * sizeof(objstruct))))
-      error(EXIT_FAILURE, "Not enough memory for ", "CLEANing");
-    }
-  else
-    {
-    if (!(cleanobjlist->obj = (objstruct *)malloc((++cleanobjlist->nobj)
-		    * sizeof(objstruct))))
-      error(EXIT_FAILURE, "Not enough memory for ", "CLEANing");
+    if (cleancapacity >= prefs.clean_stacksize)
+      error(EXIT_FAILURE, "*Internal Error*: CLEAN stack full ",
+            "in addcleanobj()");
+    cleancapacity = cleancapacity? 2*cleancapacity : 16;
+    if (cleancapacity > prefs.clean_stacksize)
+      cleancapacity = prefs.clean_stacksize;
+    QREALLOC(cleanobjlist->obj, objstruct, cleancapacity);
+    QREALLOC(cleanycmax, int, cleancapacity);
+    if (prefs.clean_flag)
+      {
+      QREALLOC(cleangeom, cleangeomstruct, cleancapacity);
+      QREALLOC(cleanvictim, LONG, cleancapacity);
+      }
     }
 
 /* Compute the max. vertical extent of the object: */
@@ -231,7 +268,8 @@ void	addcleanobj(objstruct *objin)
   if ((y=(int)(objin->my+0.49999)-prefs.cleanmargin)<objin->ycmin)
     objin->ycmin = y;
 
-  cleanobjlist->obj[cleanobjlist->nobj-1] = *objin;
+  setcleanobj(cleanobjlist->nobj, objin);
+  cleanobjlist->nobj++;
 
   return;
   }
@@ -309,17 +347,28 @@ void	subcleanobj(int objnb)
     error(EXIT_FAILURE, "*Internal Error*: no CLEAN object to remove ",
 	"in subcleanobj()");
 
-  if (--cleanobjlist->nobj)
-    {
-    if (cleanobjlist->nobj != objnb)
-      cleanobjlist->obj[objnb] = cleanobjlist->obj[cleanobjlist->nobj];
-    if (!(cleanobjlist->obj = (objstruct *)realloc(cleanobjlist->obj,
-		    cleanobjlist->nobj * sizeof(objstruct))))
-      error(EXIT_FAILURE, "Not enough memory for ", "CLEANing");
-    }
-  else
-    free(cleanobjlist->obj);
+  if (--cleanobjlist->nobj != objnb)
+    setcleanobj(objnb, &cleanobjlist->obj[cleanobjlist->nobj]);
 
   return;
   }
 
+
+/***************************** clean_min_ycmax ******************************/
+/*
+Return the first slot with minimum ycmax. Keep the original sentinel and
+strict comparison so equal extents are resolved in stack order.
+*/
+int clean_min_ycmax(void)
+  {
+   int  i, victim = 0, ymin = 2000000000;
+
+  for (i=0; i<cleanobjlist->nobj; i++)
+    if (cleanycmax[i] < ymin)
+      {
+      victim = i;
+      ymin = cleanycmax[i];
+      }
+
+  return victim;
+  }
