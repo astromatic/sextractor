@@ -244,9 +244,12 @@ int	readbintabparam_head(tabstruct *tab)
     error(EXIT_FAILURE, "*Internal Error*: Table has no parent catalog","!");
 
 /*We are expecting a 2D binary-table, and nothing else*/
+/*A tile-compressed image is stored as a binary table, but readbasic_head()
+  sets bitpix and naxis to those of the image (ZBITPIX, ZNAXIS)*/
   if ((tab->naxis != 2)
 	|| (tab->bitpix!=8)
 	|| (tab->tfields == 0)
+	|| tab->isTileCompressed
 	|| strncmp(tab->xtension, "BINTABLE", 8))
     return RETURN_ERROR;
 
