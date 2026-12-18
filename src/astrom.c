@@ -421,8 +421,8 @@ void	astrom_shapeparam(picstruct *field, objstruct *obj)
   dx2 = obj->mx2;
   dy2 = obj->my2;
   dxy = obj->mxy;
-  obj2->mx2w = xm2 = lm0*lm0*dx2 + lm1*lm1*dy2 + lm0*lm1*dxy;
-  obj2->my2w = ym2 = lm2*lm2*dx2 + lm3*lm3*dy2 + lm2*lm3*dxy;
+  obj2->mx2w = xm2 = lm0*lm0*dx2 + lm1*lm1*dy2 + 2.0*lm0*lm1*dxy;
+  obj2->my2w = ym2 = lm2*lm2*dx2 + lm3*lm3*dy2 + 2.0*lm2*lm3*dxy;
   obj2->mxyw = xym = lm0*lm2*dx2 + lm1*lm3*dy2 + (lm0*lm3+lm1*lm2)*dxy;
   temp=xm2-ym2;
   if (FLAG(obj2.thetaw))
@@ -498,8 +498,8 @@ void	astrom_winshapeparam(picstruct *field, objstruct *obj)
   dx2 = obj2->win_mx2;
   dy2 = obj2->win_my2;
   dxy = obj2->win_mxy;
-  obj2->win_mx2w = xm2 = lm0*lm0*dx2 + lm1*lm1*dy2 + lm0*lm1*dxy;
-  obj2->win_my2w = ym2 = lm2*lm2*dx2 + lm3*lm3*dy2 + lm2*lm3*dxy;
+  obj2->win_mx2w = xm2 = lm0*lm0*dx2 + lm1*lm1*dy2 + 2.0*lm0*lm1*dxy;
+  obj2->win_my2w = ym2 = lm2*lm2*dx2 + lm3*lm3*dy2 + 2.0*lm2*lm3*dxy;
   obj2->win_mxyw = xym = lm0*lm2*dx2 + lm1*lm3*dy2 + (lm0*lm3+lm1*lm2)*dxy;
   temp=xm2-ym2;
   if (FLAG(obj2.win_thetaw))
@@ -575,8 +575,8 @@ void	astrom_errparam(picstruct *field, objstruct *obj)
   dx2 = obj->poserr_mx2;
   dy2 = obj->poserr_my2;
   dxy = obj->poserr_mxy;
-  obj2->poserr_mx2w = xm2 = lm0*lm0*dx2 + lm1*lm1*dy2 + lm0*lm1*dxy;
-  obj2->poserr_my2w = ym2 = lm2*lm2*dx2 + lm3*lm3*dy2 + lm2*lm3*dxy;
+  obj2->poserr_mx2w = xm2 = lm0*lm0*dx2 + lm1*lm1*dy2 + 2.0*lm0*lm1*dxy;
+  obj2->poserr_my2w = ym2 = lm2*lm2*dx2 + lm3*lm3*dy2 + 2.0*lm2*lm3*dxy;
   obj2->poserr_mxyw = xym = lm0*lm2*dx2 + lm1*lm3*dy2 + (lm0*lm3+lm1*lm2)*dxy;
   temp=xm2-ym2;
   if (FLAG(obj2.poserr_thetaw))
@@ -653,8 +653,8 @@ void	astrom_winerrparam(picstruct *field, objstruct *obj)
   dx2 = obj2->winposerr_mx2;
   dy2 = obj2->winposerr_my2;
   dxy = obj2->winposerr_mxy;
-  obj2->winposerr_mx2w = xm2 = lm0*lm0*dx2 + lm1*lm1*dy2 + lm0*lm1*dxy;
-  obj2->winposerr_my2w = ym2 = lm2*lm2*dx2 + lm3*lm3*dy2 + lm2*lm3*dxy;
+  obj2->winposerr_mx2w = xm2 = lm0*lm0*dx2 + lm1*lm1*dy2 + 2.0*lm0*lm1*dxy;
+  obj2->winposerr_my2w = ym2 = lm2*lm2*dx2 + lm3*lm3*dy2 + 2.0*lm2*lm3*dxy;
   obj2->winposerr_mxyw = xym = lm0*lm2*dx2 + lm1*lm3*dy2 + (lm0*lm3+lm1*lm2)*dxy;
   temp=xm2-ym2;
   if (FLAG(obj2.winposerr_thetaw))
@@ -731,8 +731,8 @@ void	astrom_psferrparam(picstruct *field, objstruct *obj)
   dx2 = obj2->poserrmx2_psf;
   dy2 = obj2->poserrmy2_psf;
   dxy = obj2->poserrmxy_psf;
-  obj2->poserrmx2w_psf = xm2 = lm0*lm0*dx2+lm1*lm1*dy2+lm0*lm1*dxy;
-  obj2->poserrmy2w_psf = ym2 = lm2*lm2*dx2+lm3*lm3*dy2+lm2*lm3*dxy;
+  obj2->poserrmx2w_psf = xm2 = lm0*lm0*dx2+lm1*lm1*dy2+2.0*lm0*lm1*dxy;
+  obj2->poserrmy2w_psf = ym2 = lm2*lm2*dx2+lm3*lm3*dy2+2.0*lm2*lm3*dxy;
   obj2->poserrmxyw_psf = xym = lm0*lm2*dx2+lm1*lm3*dy2+(lm0*lm3+lm1*lm2)*dxy;
   temp=xm2-ym2;
   if (FLAG(obj2.poserrthetaw_psf))
@@ -809,8 +809,8 @@ void	astrom_proferrparam(picstruct *field, objstruct *obj)
   dx2 = obj2->poserrmx2_prof;
   dy2 = obj2->poserrmy2_prof;
   dxy = obj2->poserrmxy_prof;
-  obj2->poserrmx2w_prof = xm2 = lm0*lm0*dx2+lm1*lm1*dy2+lm0*lm1*dxy;
-  obj2->poserrmy2w_prof = ym2 = lm2*lm2*dx2+lm3*lm3*dy2+lm2*lm3*dxy;
+  obj2->poserrmx2w_prof = xm2 = lm0*lm0*dx2+lm1*lm1*dy2+2.0*lm0*lm1*dxy;
+  obj2->poserrmy2w_prof = ym2 = lm2*lm2*dx2+lm3*lm3*dy2+2.0*lm2*lm3*dxy;
   obj2->poserrmxyw_prof = xym = lm0*lm2*dx2+lm1*lm3*dy2+(lm0*lm3+lm1*lm2)*dxy;
   temp=xm2-ym2;
   if (FLAG(obj2.poserrthetaw_prof))
@@ -897,8 +897,8 @@ void	astrom_profshapeparam(picstruct *field, objstruct *obj)
 	+ ct*ct * obj2->prof_spheroid_aspect*obj2->prof_spheroid_aspect);
     dxy = ct*st * obj2->prof_spheroid_reff*obj2->prof_spheroid_reff
 	*(1.0 - obj2->prof_spheroid_aspect*obj2->prof_spheroid_aspect);
-    xm2 = lm0*lm0*dx2 + lm1*lm1*dy2 + lm0*lm1*dxy;
-    ym2 = lm2*lm2*dx2 + lm3*lm3*dy2 + lm2*lm3*dxy;
+    xm2 = lm0*lm0*dx2 + lm1*lm1*dy2 + 2.0*lm0*lm1*dxy;
+    ym2 = lm2*lm2*dx2 + lm3*lm3*dy2 + 2.0*lm2*lm3*dxy;
     xym = lm0*lm2*dx2 + lm1*lm3*dy2 + (lm0*lm3+lm1*lm2)*dxy;
     temp=xm2-ym2;
     if (FLAG(obj2.prof_spheroid_thetaw))
@@ -949,8 +949,8 @@ void	astrom_profshapeparam(picstruct *field, objstruct *obj)
 	+ ct*ct * obj2->prof_disk_aspect*obj2->prof_disk_aspect);
     dxy = ct*st * obj2->prof_disk_scale*obj2->prof_disk_scale
 	*(1.0 - obj2->prof_disk_aspect*obj2->prof_disk_aspect);
-    xm2 = lm0*lm0*dx2 + lm1*lm1*dy2 + lm0*lm1*dxy;
-    ym2 = lm2*lm2*dx2 + lm3*lm3*dy2 + lm2*lm3*dxy;
+    xm2 = lm0*lm0*dx2 + lm1*lm1*dy2 + 2.0*lm0*lm1*dxy;
+    ym2 = lm2*lm2*dx2 + lm3*lm3*dy2 + 2.0*lm2*lm3*dxy;
     xym = lm0*lm2*dx2 + lm1*lm3*dy2 + (lm0*lm3+lm1*lm2)*dxy;
     temp=xm2-ym2;
     if (FLAG(obj2.prof_disk_thetaw))
@@ -1016,8 +1016,8 @@ void	astrom_profshapeparam(picstruct *field, objstruct *obj)
 	+ ct*ct * obj2->prof_bar_aspect*obj2->prof_bar_aspect);
     dxy = ct*st * obj2->prof_bar_length*obj2->prof_bar_length
 	*(1.0 - obj2->prof_bar_aspect*obj2->prof_bar_aspect);
-    xm2 = lm0*lm0*dx2 + lm1*lm1*dy2 + lm0*lm1*dxy;
-    ym2 = lm2*lm2*dx2 + lm3*lm3*dy2 + lm2*lm3*dxy;
+    xm2 = lm0*lm0*dx2 + lm1*lm1*dy2 + 2.0*lm0*lm1*dxy;
+    ym2 = lm2*lm2*dx2 + lm3*lm3*dy2 + 2.0*lm2*lm3*dxy;
     xym = lm0*lm2*dx2 + lm1*lm3*dy2 + (lm0*lm3+lm1*lm2)*dxy;
     temp=xm2-ym2;
     if (FLAG(obj2.prof_bar_thetaw))
@@ -1063,10 +1063,10 @@ void	astrom_profshapeparam(picstruct *field, objstruct *obj)
     dxy = obj2->prof_mxy;
     mat[0] = lm0*lm0;
     mat[3] = lm1*lm1;
-    mat[6] = lm0*lm1;
+    mat[6] = 2.0*lm0*lm1;
     mat[1] = lm2*lm2;
     mat[4] = lm3*lm3;
-    mat[7] = lm2*lm3;
+    mat[7] = 2.0*lm2*lm3;
     mat[2] = lm0*lm2;
     mat[5] = lm1*lm3;
     mat[8] = lm0*lm3+lm1*lm2;
