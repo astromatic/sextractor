@@ -43,6 +43,7 @@ extern void	addcleanobj(objstruct *),
 		initclean(void),
 		subcleanobj(int);
 
-extern int	clean(picstruct *field, picstruct *dfield,
+extern int	clean_min_ycmax(void),
+		clean(picstruct *field, picstruct *dfield,
 			int, objliststruct *);
 
