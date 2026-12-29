@@ -392,6 +392,29 @@ void	astrom_profpos(picstruct *field, objstruct *obj)
   }
 
 
+/***************************** astrom_momentdet ******************************/
+/*
+Return the determinant of a 2nd order moment matrix. If the matrix is (almost)
+singular, xym is slightly reduced and a small positive value is returned. The
+test does not depend on the units of the moments: WORLD moments are often
+expressed in deg^2 and are very small.
+*/
+static double	astrom_momentdet(double xm2, double ym2, double *xym)
+  {
+   double	det, detmin;
+
+  det = xm2*ym2 - *xym**xym;
+  detmin = 1e-6*xm2*ym2;
+  if (det < detmin)
+    {
+    det = detmin;
+    *xym *= 0.99999;
+    }
+
+  return det > 0.0 ? det : 1e-6;
+  }
+
+
 /****************************** astrom_shapeparam ****************************/
 /*
 Compute shape parameters in WORLD and SKY coordinates.
@@ -456,11 +479,7 @@ void	astrom_shapeparam(picstruct *field, objstruct *obj)
   if (FLAG(obj2.cxxw))
     {
 /*-- Handle large, fully correlated profiles (can cause a singularity...) */
-    if ((temp=xm2*ym2-xym*xym)<1e-6)
-      {
-      temp = 1e-6;
-      xym *= 0.99999;
-      }
+    temp = astrom_momentdet(xm2, ym2, &xym);
     obj2->cxxw = (float)(ym2/temp);
     obj2->cyyw = (float)(xm2/temp);
     obj2->cxyw = (float)(-2*xym/temp);
@@ -533,11 +552,7 @@ void	astrom_winshapeparam(picstruct *field, objstruct *obj)
   if (FLAG(obj2.win_cxxw))
     {
 /*-- Handle large, fully correlated profiles (can cause a singularity...) */
-    if ((temp=xm2*ym2-xym*xym)<1e-6)
-      {
-      temp = 1e-6;
-      xym *= 0.99999;
-      }
+    temp = astrom_momentdet(xm2, ym2, &xym);
     obj2->win_cxxw = (float)(ym2/temp);
     obj2->win_cyyw = (float)(xm2/temp);
     obj2->win_cxyw = (float)(-2*xym/temp);
@@ -611,11 +626,7 @@ void	astrom_errparam(picstruct *field, objstruct *obj)
   if (FLAG(obj2.poserr_cxxw))
     {
 /*-- Handle large, fully correlated profiles (can cause a singularity...) */
-    if ((temp=xm2*ym2-xym*xym)<1e-6)
-      {
-      temp = 1e-6;
-      xym *= 0.99999;
-      }
+    temp = astrom_momentdet(xm2, ym2, &xym);
     obj2->poserr_cxxw = (float)(ym2/temp);
     obj2->poserr_cyyw = (float)(xm2/temp);
     obj2->poserr_cxyw = (float)(-2*xym/temp);
@@ -689,11 +700,7 @@ void	astrom_winerrparam(picstruct *field, objstruct *obj)
   if (FLAG(obj2.winposerr_cxxw))
     {
 /*-- Handle large, fully correlated profiles (can cause a singularity...) */
-    if ((temp=xm2*ym2-xym*xym)<1e-6)
-      {
-      temp = 1e-6;
-      xym *= 0.99999;
-      }
+    temp = astrom_momentdet(xm2, ym2, &xym);
     obj2->winposerr_cxxw = (float)(ym2/temp);
     obj2->winposerr_cyyw = (float)(xm2/temp);
     obj2->winposerr_cxyw = (float)(-2*xym/temp);
@@ -767,11 +774,7 @@ void	astrom_psferrparam(picstruct *field, objstruct *obj)
   if (FLAG(obj2.poserrcxxw_psf))
     {
 /*-- Handle large, fully correlated profiles (can cause a singularity...) */
-    if ((temp=xm2*ym2-xym*xym)<1e-6)
-      {
-      temp = 1e-6;
-      xym *= 0.99999;
-      }
+    temp = astrom_momentdet(xm2, ym2, &xym);
     obj2->poserrcxxw_psf = (float)(ym2/temp);
     obj2->poserrcyyw_psf = (float)(xm2/temp);
     obj2->poserrcxyw_psf = (float)(-2*xym/temp);
@@ -845,11 +848,7 @@ void	astrom_proferrparam(picstruct *field, objstruct *obj)
   if (FLAG(obj2.poserrcxxw_prof))
     {
 /*-- Handle large, fully correlated profiles (can cause a singularity...) */
-    if ((temp=xm2*ym2-xym*xym)<1e-6)
-      {
-      temp = 1e-6;
-      xym *= 0.99999;
-      }
+    temp = astrom_momentdet(xm2, ym2, &xym);
     obj2->poserrcxxw_prof = (float)(ym2/temp);
     obj2->poserrcyyw_prof = (float)(xm2/temp);
     obj2->poserrcxyw_prof = (float)(-2*xym/temp);
@@ -1106,11 +1105,7 @@ void	astrom_profshapeparam(picstruct *field, objstruct *obj)
     if (FLAG(obj2.prof_cxxw))
       {
 /*---- Handle large, fully correlated profiles (can cause a singularity...) */
-      if ((temp=xm2*ym2-xym*xym)<1e-6)
-        {
-        temp = 1e-6;
-        xym *= 0.99999;
-        }
+      temp = astrom_momentdet(xm2, ym2, &xym);
       obj2->prof_cxxw = (float)(ym2/temp);
       obj2->prof_cyyw = (float)(xm2/temp);
       obj2->prof_cxyw = (float)(-2*xym/temp);
