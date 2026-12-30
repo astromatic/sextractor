@@ -264,7 +264,7 @@ void	astrom_winpos(picstruct *field, objstruct *obj)
       if (FLAG(obj2.winpos_alpha2000))
         {
         if (fabs(wcs->equinox-2000.0)>0.003)
-          precess(wcs->equinox, wcspos[0], wcspos[1],
+          precess(wcs->equinox, wcspos[lng<lat?0:1], wcspos[lng<lat?1:0],
 		2000.0, &obj2->winpos_alpha2000, &obj2->winpos_delta2000);
         else
           {
@@ -319,7 +319,7 @@ void	astrom_psfpos(picstruct *field, objstruct *obj)
       if (FLAG(obj2.alpha2000_psf))
         {
         if (fabs(wcs->equinox-2000.0)>0.003)
-          precess(wcs->equinox, wcspos[0], wcspos[1],
+          precess(wcs->equinox, wcspos[lng<lat?0:1], wcspos[lng<lat?1:0],
 		2000.0, &obj2->alpha2000_psf, &obj2->delta2000_psf);
         else
           {
@@ -374,7 +374,7 @@ void	astrom_profpos(picstruct *field, objstruct *obj)
       if (FLAG(obj2.alpha2000_prof))
         {
         if (fabs(wcs->equinox-2000.0)>0.003)
-          precess(wcs->equinox, wcspos[0], wcspos[1],
+          precess(wcs->equinox, wcspos[lng<lat?0:1], wcspos[lng<lat?1:0],
 		2000.0, &obj2->alpha2000_prof, &obj2->delta2000_prof);
         else
           {
@@ -411,10 +411,11 @@ void	astrom_shapeparam(picstruct *field, objstruct *obj)
     lng = 0;
     lat = 1;
     }
-  lm0 = obj2->jacob[lng+naxis*lng];
-  lm1 = obj2->jacob[lat+naxis*lng];
-  lm2 = obj2->jacob[lng+naxis*lat];
-  lm3 = obj2->jacob[lat+naxis*lat];
+/* WORLD x and y are the first and second WORLD axes, whatever their types */
+  lm0 = obj2->jacob[0];
+  lm1 = obj2->jacob[1];
+  lm2 = obj2->jacob[naxis];
+  lm3 = obj2->jacob[1+naxis];
 
 
 /* All WORLD params based on 2nd order moments have to pass through here */
@@ -489,10 +490,11 @@ void	astrom_winshapeparam(picstruct *field, objstruct *obj)
     lng = 0;
     lat = 1;
     }
-  lm0 = obj2->jacob[lng+naxis*lng];
-  lm1 = obj2->jacob[lat+naxis*lng];
-  lm2 = obj2->jacob[lng+naxis*lat];
-  lm3 = obj2->jacob[lat+naxis*lat];
+/* WORLD x and y are the first and second WORLD axes, whatever their types */
+  lm0 = obj2->jacob[0];
+  lm1 = obj2->jacob[1];
+  lm2 = obj2->jacob[naxis];
+  lm3 = obj2->jacob[1+naxis];
 
 /* All WORLD params based on 2nd order moments have to pass through here */
   dx2 = obj2->win_mx2;
@@ -566,10 +568,11 @@ void	astrom_errparam(picstruct *field, objstruct *obj)
     lng = 0;
     lat = 1;
     }
-  lm0 = obj2->jacob[lng+naxis*lng];
-  lm1 = obj2->jacob[lat+naxis*lng];
-  lm2 = obj2->jacob[lng+naxis*lat];
-  lm3 = obj2->jacob[lat+naxis*lat];
+/* WORLD x and y are the first and second WORLD axes, whatever their types */
+  lm0 = obj2->jacob[0];
+  lm1 = obj2->jacob[1];
+  lm2 = obj2->jacob[naxis];
+  lm3 = obj2->jacob[1+naxis];
 
 /* All WORLD params based on 2nd order moments have to pass through here */
   dx2 = obj->poserr_mx2;
@@ -644,10 +647,11 @@ void	astrom_winerrparam(picstruct *field, objstruct *obj)
     lng = 0;
     lat = 1;
     }
-  lm0 = obj2->jacob[lng+naxis*lng];
-  lm1 = obj2->jacob[lat+naxis*lng];
-  lm2 = obj2->jacob[lng+naxis*lat];
-  lm3 = obj2->jacob[lat+naxis*lat];
+/* WORLD x and y are the first and second WORLD axes, whatever their types */
+  lm0 = obj2->jacob[0];
+  lm1 = obj2->jacob[1];
+  lm2 = obj2->jacob[naxis];
+  lm3 = obj2->jacob[1+naxis];
 
 /* All WORLD params based on 2nd order moments have to pass through here */
   dx2 = obj2->winposerr_mx2;
@@ -722,10 +726,11 @@ void	astrom_psferrparam(picstruct *field, objstruct *obj)
     lng = 0;
     lat = 1;
     }
-  lm0 = obj2->jacob[lng+naxis*lng];
-  lm1 = obj2->jacob[lat+naxis*lng];
-  lm2 = obj2->jacob[lng+naxis*lat];
-  lm3 = obj2->jacob[lat+naxis*lat];
+/* WORLD x and y are the first and second WORLD axes, whatever their types */
+  lm0 = obj2->jacob[0];
+  lm1 = obj2->jacob[1];
+  lm2 = obj2->jacob[naxis];
+  lm3 = obj2->jacob[1+naxis];
 
 /* All WORLD params based on 2nd order moments have to pass through here */
   dx2 = obj2->poserrmx2_psf;
@@ -800,10 +805,11 @@ void	astrom_proferrparam(picstruct *field, objstruct *obj)
     lng = 0;
     lat = 1;
     }
-  lm0 = obj2->jacob[lng+naxis*lng];
-  lm1 = obj2->jacob[lat+naxis*lng];
-  lm2 = obj2->jacob[lng+naxis*lat];
-  lm3 = obj2->jacob[lat+naxis*lat];
+/* WORLD x and y are the first and second WORLD axes, whatever their types */
+  lm0 = obj2->jacob[0];
+  lm1 = obj2->jacob[1];
+  lm2 = obj2->jacob[naxis];
+  lm3 = obj2->jacob[1+naxis];
 
 /* All WORLD params based on 2nd order moments have to pass through here */
   dx2 = obj2->poserrmx2_prof;
@@ -880,10 +886,11 @@ void	astrom_profshapeparam(picstruct *field, objstruct *obj)
     lng = 0;
     lat = 1;
     }
-  lm0 = obj2->jacob[lng+naxis*lng];
-  lm1 = obj2->jacob[lat+naxis*lng];
-  lm2 = obj2->jacob[lng+naxis*lat];
-  lm3 = obj2->jacob[lat+naxis*lat];
+/* WORLD x and y are the first and second WORLD axes, whatever their types */
+  lm0 = obj2->jacob[0];
+  lm1 = obj2->jacob[1];
+  lm2 = obj2->jacob[naxis];
+  lm3 = obj2->jacob[1+naxis];
 
 /* Spheroid World coordinates */
   obj2->prof_spheroid_thetaerrw=obj2->prof_spheroid_thetaerr; /* quick & dirty*/
