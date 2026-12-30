@@ -178,7 +178,7 @@ void  computeaperflux(picstruct *field, picstruct *wfield,
           sigtv += var*locarea;
         tv += locarea*pix;
         if (gainflag && pix>0.0 && gain>0.0)
-          sigtv += pix/gain*var/backnoise2;
+          sigtv += locarea*pix/gain*var/backnoise2;
         }
       }
     }

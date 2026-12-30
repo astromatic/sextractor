@@ -135,7 +135,10 @@ void	makeit()
 /* Do the same for other data (but do not force single extension mode) */
   nima1 = selectext(prefs.image_name[1]);
   nweight0 = selectext(prefs.wimage_name[0]);
-  nweight1 = selectext(prefs.wimage_name[1]);
+  if (prefs.wimage_name[1] == prefs.wimage_name[0])
+    nweight1 = nweight0;	/* Same file: extension number already read */
+  else
+    nweight1 = selectext(prefs.wimage_name[1]);
   if (prefs.dpsf_flag)
     {
     npsf0 = selectext(prefs.psf_name[0]);
@@ -469,6 +472,23 @@ void	makeit()
       QPRINTF(OUTPUT, "(D)   "
 		"Background: %-10g RMS: %-10g / Threshold: %-10g \n",
 	field->backmean, field->backsig, field->dthresh);
+      }
+
+/*-- Express weight thresholds in the same (rescaled) units as the variances */
+    if (wfield && wfield->flags&(VAR_FIELD|WEIGHT_FIELD))
+      {
+      wfield->weight_thresh = prefs.weight_thresh[prefs.nweight_type>1? 1:0];
+      weight_to_var(wfield, &wfield->weight_thresh, 1);
+      }
+    if (dwfield)
+      {
+      if (dwfield->flags&(VAR_FIELD|WEIGHT_FIELD))
+        {
+        dwfield->weight_thresh = prefs.weight_thresh[0];
+        weight_to_var(dwfield, &dwfield->weight_thresh, 1);
+        }
+      else if (dwfield->flags&INTERP_FIELD)
+        dwfield->weight_thresh = wfield->weight_thresh;
       }
 
 /*-- For interpolated weight-maps, copy the background structure */
