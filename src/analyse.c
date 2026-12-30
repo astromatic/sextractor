@@ -342,12 +342,12 @@ void  examineiso(picstruct *field, picstruct *dfield, objstruct *obj,
 
   if ((check = prefs.check[CHECK_SEGMENTATION]))
     for (pixt=pixel+obj->firstpix; pixt>=pixel; pixt=pixel+PLIST(pixt,nextpix))
-      ((ULONG *)check->pix)[check->width*PLIST(pixt,y)+PLIST(pixt,x)]
+      ((ULONG *)check->pix)[(size_t)check->width*PLIST(pixt,y)+PLIST(pixt,x)]
 		= (ULONG)obj->number;
 
   if ((check = prefs.check[CHECK_OBJECTS]))
     for (pixt=pixel+obj->firstpix; pixt>=pixel; pixt=pixel+PLIST(pixt,nextpix))
-      ((PIXTYPE *)check->pix)[check->width*PLIST(pixt,y)+PLIST(pixt,x)]
+      ((PIXTYPE *)check->pix)[(size_t)check->width*PLIST(pixt,y)+PLIST(pixt,x)]
 		= PLIST(pixt,value);
 
 /* Compute the FWHM of the object */

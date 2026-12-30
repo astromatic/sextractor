@@ -82,7 +82,7 @@ void	addcheck(checkstruct *check, float *psf,
 /* Subtract the right pixels to the destination */
   for (y=ymin; y<ymax; y++, psf += dwpsf)
     {
-    pix = (float *)check->pix+y*check->width+xmin;
+    pix = (float *)check->pix+(size_t)y*check->width+xmin;
     for (x=w2; x--;)
       *(pix++) += amplitude**(psf++);
     }
@@ -268,7 +268,7 @@ void	addcheck_resample(checkstruct *check, float *thumb, int w, int h,
 
 /* Make the interpolation in y  and transpose once again */
   pixin0 = pix12;
-  pixout0 = pix2+ixs2+iys2*w2;
+  pixout0 = pix2+ixs2+(size_t)iys2*w2;
   for (k=nx2; k--; pixin0+=ny1, pixout0++)
     {
     maskt = mask;
@@ -303,6 +303,7 @@ void	blankcheck(checkstruct *check, PIXTYPE *mask, int w,int h,
 		int xmin,int ymin, PIXTYPE val)
   {
    PIXTYPE	*pixt;
+   size_t	pos;
    int		x,y, xmax,ymax,w2,wc;
 
 /* Don't go further if out of frame!! */
@@ -336,13 +337,12 @@ void	blankcheck(checkstruct *check, PIXTYPE *mask, int w,int h,
 
   w -= w2;
   wc = check->width;
-  ymin = ymin*wc+xmin;
-  ymax = ymax*wc+xmin;
+  pos = (size_t)ymin*wc+xmin;
 
 /* Blank the right pixels in the image */
-  for (y=ymin; y<ymax; y+=wc, mask += w)
+  for (y=ymin; y<ymax; y++, pos+=wc, mask += w)
     {
-    pixt = (float *)check->pix + y;
+    pixt = (float *)check->pix + pos;
     for (x=w2; x--; pixt++)
       if (*(mask++) > -BIG)
         *pixt = val;
@@ -399,7 +399,7 @@ void	reinitcheck(picstruct *field, checkstruct *check)
    char		*fitshead;
    PIXTYPE	*ptrf;
    double	dval;
-   int		i;
+   size_t	l;
 
   cat = check->cat;
 /* Inherit the field FITS header */
@@ -548,7 +548,7 @@ void	reinitcheck(picstruct *field, checkstruct *check)
         dval = wcs->cd[wcs->naxis+1]*field->backh;
         fitswrite(fitshead, "CD2_2  ", &dval, H_EXPO, T_DOUBLE);
         }
-      check->npix = check->width*check->height;
+      check->npix = (size_t)check->width*check->height;
       QMALLOC(check->pix, PIXTYPE, check->npix);
       if (check->type==CHECK_MINIBACKRMS)
         memcpy(check->pix, field->sigma, check->npix*sizeof(float));
@@ -568,7 +568,7 @@ void	reinitcheck(picstruct *field, checkstruct *check)
       check->npix = field->npix;
       QMALLOC(ptrf, PIXTYPE, check->npix);
       check->pix = (void *)ptrf;
-      for (i=check->npix; i--;)
+      for (l=check->npix; l--;)
         *(ptrf++) = -10.0;
       save_head(cat, cat->tab);
       break;
@@ -579,7 +579,7 @@ void	reinitcheck(picstruct *field, checkstruct *check)
       tab->bitsgn = 0;
       tab->naxisn[0] = check->width;
       tab->naxisn[1] = check->height;
-      check->npix = check->width*check->height;
+      check->npix = (size_t)check->width*check->height;
       QCALLOC(check->pix, PIXTYPE, check->npix);
       save_head(cat, cat->tab);
       break;
@@ -604,7 +604,7 @@ void	writecheck(checkstruct *check, PIXTYPE *data, int w)
 	|| check->type == CHECK_SUBPROFILES || check->type == CHECK_SUBSPHEROIDS
 	|| check->type == CHECK_SUBDISKS || check->type == CHECK_OTHER)
     {
-    memcpy((PIXTYPE *)check->pix + w*(check->y++), data, w*sizeof(PIXTYPE));
+    memcpy((PIXTYPE *)check->pix + (size_t)w*(check->y++), data, w*sizeof(PIXTYPE));
     return;
     }
   else if (check->type == CHECK_SUBOBJECTS)

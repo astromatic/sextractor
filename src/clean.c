@@ -253,7 +253,7 @@ void	mergeobject(objstruct *objslave,objstruct *objmaster)
 		colormaster = objmaster->number;
      int	dx,dx0,dy,dpix;
 
-    pix = (ULONG *)check->pix+check->width*objslave->ymin + objslave->xmin;
+    pix = (ULONG *)check->pix+(size_t)check->width*objslave->ymin + objslave->xmin;
     dx0 = objslave->xmax-objslave->xmin+1;
     dpix = check->width-dx0;
     for (dy=objslave->ymax-objslave->ymin+1; dy--; pix += dpix)
