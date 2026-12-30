@@ -761,7 +761,7 @@ void	reendcheck(picstruct *field, checkstruct *check)
       error(EXIT_FAILURE, "*Internal Error* in ", "endcheck()!");
     }
 
-  pad_tab(cat, check->npix*sizeof(PIXTYPE));
+  pad_tab(cat, check->npix*cat->tab->bytepix);
 
   return;
   }
