@@ -677,6 +677,29 @@ void	useprefs()
   if (prefs.nweight_type<2)
     prefs.weight_type[1] = prefs.weight_type[0];
 
+/* A single interpolation setting applies to both images */
+  if (prefs.ninterp_type<2)
+    {
+    prefs.interp_type[1] = prefs.interp_type[0];
+    prefs.ninterp_type = 2;
+    }
+  if (prefs.ninterp_xtimeout<2)
+    prefs.interp_xtimeout[1] = prefs.interp_xtimeout[0];
+  if (prefs.ninterp_ytimeout<2)
+    prefs.interp_ytimeout[1] = prefs.interp_ytimeout[0];
+
+/* In double-image mode a single weight type applies to both images, but */
+/* each image needs its own (rescaled and interpolated) weight-map */
+  if (prefs.dimage_flag && prefs.nweight_type==1)
+    {
+    prefs.nweight_type = 2;
+    if (prefs.nweight_thresh==1)
+      {
+      prefs.nweight_thresh = 2;
+      prefs.weight_thresh[1] = prefs.weight_thresh[0];
+      }
+    }
+
   prefs.dweight_flag = (prefs.weight_type[0]!= WEIGHT_NONE);
   prefs.weight_flag = (prefs.weight_type[1]!= WEIGHT_NONE);
 

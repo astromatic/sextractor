@@ -135,7 +135,10 @@ void	makeit()
 /* Do the same for other data (but do not force single extension mode) */
   nima1 = selectext(prefs.image_name[1]);
   nweight0 = selectext(prefs.wimage_name[0]);
-  nweight1 = selectext(prefs.wimage_name[1]);
+  if (prefs.wimage_name[1] == prefs.wimage_name[0])
+    nweight1 = nweight0;	/* Same file: extension number already read */
+  else
+    nweight1 = selectext(prefs.wimage_name[1]);
   if (prefs.dpsf_flag)
     {
     npsf0 = selectext(prefs.psf_name[0]);
