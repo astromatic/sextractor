@@ -53,6 +53,8 @@ typedef struct structcheck
   PIXTYPE	overlay;		/* intensity of the overlayed plots */
   void		*line;			/* buffered image line */
   checkenum	type;			/* CHECKIMAGE_TYPE */
+  ULONG		*label;			/* detection -> catalogue numbers */
+  size_t	nlabel;			/* size of the label array */
   }	checkstruct;
 
 /*------------------------------- functions ---------------------------------*/
@@ -66,4 +68,5 @@ void		addcheck(checkstruct *, float *, int,int, int,int, float),
 		endcheck(checkstruct *),
 		reendcheck(picstruct *field, checkstruct *),
 		reinitcheck(picstruct *, checkstruct *),
+		relabelcheck(checkstruct *, int, int),
 		writecheck(checkstruct *, PIXTYPE *, int);

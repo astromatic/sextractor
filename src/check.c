@@ -644,6 +644,32 @@ void	writecheck(checkstruct *check, PIXTYPE *data, int w)
   }
 
 
+/******************************** relabelcheck *******************************/
+/*
+Register the final (catalogue) number of a detection in a segmentation map, or
+0 if the detection is discarded. The map itself is updated in reendcheck(), as
+detection numbers and catalogue numbers overlap.
+*/
+void	relabelcheck(checkstruct *check, int oldnumber, int newnumber)
+  {
+   size_t	i,n;
+
+  if (oldnumber<0)
+    return;
+  if ((size_t)oldnumber >= check->nlabel)
+    {
+    n = 2*(size_t)oldnumber + 1024;
+    QREALLOC(check->label, ULONG, n);
+    for (i=check->nlabel; i<n; i++)
+      check->label[i] = 0;
+    check->nlabel = n;
+    }
+  check->label[oldnumber] = (ULONG)newnumber;
+
+  return;
+  }
+
+
 /********************************* reendcheck ********************************/
 /*
 Finish current check-image.
@@ -691,6 +717,18 @@ void	reendcheck(picstruct *field, checkstruct *check)
       break;
 
     case CHECK_SEGMENTATION:
+      {
+       ULONG	*pix;
+       size_t	i;
+
+/*---- Switch from detection numbers to catalogue numbers */
+      for (i=check->npix, pix=(ULONG *)check->pix; i--; pix++)
+        if (*pix)
+          *pix = (size_t)*pix<check->nlabel? check->label[*pix] : 0;
+      free(check->label);
+      check->label = NULL;
+      check->nlabel = 0;
+      }
       write_ibody(cat->tab, check->pix, check->npix);
       free(check->pix);
       break;
