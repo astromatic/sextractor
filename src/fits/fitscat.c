@@ -182,18 +182,18 @@ int	close_cat(catstruct *cat)
 
 #ifdef	HAVE_CFITSIO
 /****** open_cfitsio ***********************************************************
-PROTO	int close_cfitsio(catstruct *cat)
+PROTO	int open_cfitsio(catstruct *cat, access_type_t at)
 PURPOSE	Open a file with cfitsio 
 INPUT	Pointer to the catalog.
     access type (can be WRITE_ONLY or READ_ONLY).
-OUTPUT	RETURN_OK if everything went as expected (exit in error otherwise).
+OUTPUT	RETURN_OK if everything went as expected, RETURN_ERROR otherwise.
 NOTES	-.
 AUTHOR	E. Bertin (CEA/AIM/UParisSaclay)
 VERSION	25/03/2025
 ***/
 int	open_cfitsio(catstruct *cat, access_type_t at) {
 
-   int status;
+   int status = 0;
 
   if (cat->cfitsio_flag && !cat->cfitsio_infptr) {
     // Trigger CFITSIO file opening
@@ -416,7 +416,9 @@ int	map_cat(catstruct *cat)
 #ifdef	HAVE_CFITSIO
     if (tab->isTileCompressed && !cat->cfitsio_flag) {
       cat->cfitsio_flag = 1;
-      open_cfitsio(cat, READ_ONLY);
+      if (open_cfitsio(cat, READ_ONLY) != RETURN_OK)
+        error(EXIT_FAILURE, "Could not open FITS file with cfitsio: ",
+		cat->filename);
    }
    tab->cfitsio_hdunum = hdunum++;
 #endif // HAVE_CFITSIO
