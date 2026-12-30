@@ -361,7 +361,7 @@ void readTileCompressed(tabstruct *tab,  size_t	spoonful, void *bufdata0) {
       datatype = TSHORT;
       break;
     case LONG_IMG:
-      datatype = TLONG;
+      datatype = TINT;
       break;
     case FLOAT_IMG:
       datatype = TFLOAT;
