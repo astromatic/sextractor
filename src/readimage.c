@@ -62,12 +62,13 @@ void	*loadstrip(picstruct *field, picstruct *wfield)
   {
    tabstruct	*tab;
    checkstruct	*check;
-   int		y, w, flags, interpflag, npixtot;
+   OFF_T2	npixtot;
+   int		y, w, flags, interpflag;
    PIXTYPE	*data, *wdata, *rmsdata;
 
   tab = field->tab;
   w = field->width;
-  npixtot = field->width*field->height;
+  npixtot = (OFF_T2)field->width*field->height;
   flags = field->flags;
   interpflag = (wfield && wfield->interp_flag);
   wdata = NULL;			/* To avoid gcc -Wall warnings */
@@ -82,7 +83,7 @@ void	*loadstrip(picstruct *field, picstruct *wfield)
     if (!(flags & (FLAG_FIELD|DGEO_FIELD)))
       {
 /*---- Allocate space for the frame-buffer */
-      if (!(field->strip=(PIXTYPE *)malloc(field->stripheight*field->width
+      if (!(field->strip=(PIXTYPE *)malloc((size_t)field->stripheight*field->width
         *sizeof(PIXTYPE))))
         error(EXIT_FAILURE,"Not enough memory for the image buffer of ",
 		field->rfilename);
@@ -151,7 +152,7 @@ void	*loadstrip(picstruct *field, picstruct *wfield)
     else if (flags & FLAG_FIELD)
       {
 /*---- flag map */
-      if (!(field->fstrip=(FLAGTYPE *)malloc(field->stripheight*field->width
+      if (!(field->fstrip=(FLAGTYPE *)malloc((size_t)field->stripheight*field->width
 		*sizeof(FLAGTYPE))))
       error(EXIT_FAILURE,"Not enough memory for the flag buffer of ",
 	field->rfilename);
@@ -160,9 +161,9 @@ void	*loadstrip(picstruct *field, picstruct *wfield)
     else
       {
 /*---- differential geometry map */
-      if (!(field->dgeostrip[0]=(PIXTYPE *)malloc(field->stripheight
+      if (!(field->dgeostrip[0]=(PIXTYPE *)malloc((size_t)field->stripheight
 		* field->width * sizeof(PIXTYPE)))
-	|| !(field->dgeostrip[1]=(PIXTYPE *)malloc(field->stripheight
+	|| !(field->dgeostrip[1]=(PIXTYPE *)malloc((size_t)field->stripheight
 		* field->width * sizeof(PIXTYPE))))
         error(EXIT_FAILURE,
 		"Not enough memory for differential geometry buffers of ",
@@ -257,13 +258,13 @@ void	*loadstrip(picstruct *field, picstruct *wfield)
       read_body(tab, field->dgeostrip[0] + field->stripylim*w, w);
 /*---- Move to second data plane */
       QFSEEK(tab->cat->file,tab->bodypos
-	+ (field->ymax * w + npixtot) * tab->bytepix, SEEK_SET,
+	+ ((OFF_T2)field->ymax * w + npixtot) * tab->bytepix, SEEK_SET,
 	field->rfilename);
 /*---- Read second data plane (y shift) */
       read_body(tab, field->dgeostrip[1] + field->stripylim*w, w);
 /*---- Move back to first data plane */
       QFSEEK(tab->cat->file, tab->bodypos
-	+ (field->ymax + 1) * w * tab->bytepix, SEEK_SET, field->rfilename);
+	+ (OFF_T2)(field->ymax + 1) * w * tab->bytepix, SEEK_SET, field->rfilename);
       }
 
     field->stripylim = (++field->ymin)%field->stripheight;

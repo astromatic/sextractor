@@ -78,7 +78,7 @@ void	sexdraw(PIXTYPE *bmp, int w, int h, double sexx2, double sexy2,
           {
           iy = RINT(sexy1+(ix-sexx1)*slope);
           if (iy>=0 && iy<h)
-            bmp[ix+w*iy] += val;
+            bmp[ix+(size_t)w*iy] += val;
           }
       }
     else
@@ -88,7 +88,7 @@ void	sexdraw(PIXTYPE *bmp, int w, int h, double sexx2, double sexy2,
           {
           iy = RINT(sexy1+(ix-sexx1)*slope);
           if (iy>=0 && iy<h)
-            bmp[ix+w*iy] += val;
+            bmp[ix+(size_t)w*iy] += val;
           }
       }
     }
@@ -104,7 +104,7 @@ void	sexdraw(PIXTYPE *bmp, int w, int h, double sexx2, double sexy2,
           {
           ix = RINT(sexx1+(iy-sexy1)*slope);
           if (ix>=0 && ix<w)
-            bmp[ix+w*iy] += val;
+            bmp[ix+(size_t)w*iy] += val;
           }
       }
     else
@@ -114,7 +114,7 @@ void	sexdraw(PIXTYPE *bmp, int w, int h, double sexx2, double sexy2,
           {
           ix = RINT(sexx1+(iy-sexy1)*slope);
           if (ix>=0 && ix<w)
-            bmp[ix+w*iy] += val;
+            bmp[ix+(size_t)w*iy] += val;
           }
         }
     }

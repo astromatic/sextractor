@@ -342,12 +342,12 @@ void  examineiso(picstruct *field, picstruct *dfield, objstruct *obj,
 
   if ((check = prefs.check[CHECK_SEGMENTATION]))
     for (pixt=pixel+obj->firstpix; pixt>=pixel; pixt=pixel+PLIST(pixt,nextpix))
-      ((ULONG *)check->pix)[check->width*PLIST(pixt,y)+PLIST(pixt,x)]
+      ((ULONG *)check->pix)[(size_t)check->width*PLIST(pixt,y)+PLIST(pixt,x)]
 		= (ULONG)obj->number;
 
   if ((check = prefs.check[CHECK_OBJECTS]))
     for (pixt=pixel+obj->firstpix; pixt>=pixel; pixt=pixel+PLIST(pixt,nextpix))
-      ((PIXTYPE *)check->pix)[check->width*PLIST(pixt,y)+PLIST(pixt,x)]
+      ((PIXTYPE *)check->pix)[(size_t)check->width*PLIST(pixt,y)+PLIST(pixt,x)]
 		= PLIST(pixt,value);
 
 /* Compute the FWHM of the object */
@@ -663,20 +663,7 @@ void	endobject(picstruct *field, picstruct *dfield, picstruct *wfield,
     newnumber = ++thecat.ntotal;
 /*-- update segmentation map */
     if ((check=prefs.check[CHECK_SEGMENTATION]))
-      {
-       ULONG	*pix;
-       ULONG	newsnumber = newnumber,
-		oldsnumber = obj->number;
-       int	dx,dx0,dy,dpix;
-
-      pix = (ULONG *)check->pix + check->width*obj->ymin + obj->xmin;
-      dx0 = obj->xmax-obj->xmin+1;
-      dpix = check->width-dx0;
-      for (dy=obj->ymax-obj->ymin+1; dy--; pix += dpix)
-        for (dx=dx0; dx--; pix++)
-          if (*pix==oldsnumber)
-            *pix = newsnumber;
-      }
+      relabelcheck(check, obj->number, newnumber);
     obj->number = newnumber;
 
 /*-- SOM fitting */
@@ -826,19 +813,7 @@ void	endobject(picstruct *field, picstruct *dfield, picstruct *wfield,
 /*-- Treatment of discarded detections */
 /*-- update segmentation map */
     if ((check=prefs.check[CHECK_SEGMENTATION]))
-      {
-       ULONG	*pix;
-       ULONG	oldsnumber = obj->number;
-       int	dx,dx0,dy,dpix;
-
-      pix = (ULONG *)check->pix + check->width*obj->ymin + obj->xmin;
-      dx0 = obj->xmax-obj->xmin+1;
-      dpix = check->width-dx0;
-      for (dy=obj->ymax-obj->ymin+1; dy--; pix += dpix)
-        for (dx=dx0; dx--; pix++)
-          if (*pix==oldsnumber)
-            *pix = 0;
-      }
+      relabelcheck(check, obj->number, 0);
     }
 
 /* Remove again from the image the object's pixels if BLANKing is on ... */
