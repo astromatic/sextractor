@@ -474,6 +474,23 @@ void	makeit()
 	field->backmean, field->backsig, field->dthresh);
       }
 
+/*-- Express weight thresholds in the same (rescaled) units as the variances */
+    if (wfield && wfield->flags&(VAR_FIELD|WEIGHT_FIELD))
+      {
+      wfield->weight_thresh = prefs.weight_thresh[prefs.nweight_type>1? 1:0];
+      weight_to_var(wfield, &wfield->weight_thresh, 1);
+      }
+    if (dwfield)
+      {
+      if (dwfield->flags&(VAR_FIELD|WEIGHT_FIELD))
+        {
+        dwfield->weight_thresh = prefs.weight_thresh[0];
+        weight_to_var(dwfield, &dwfield->weight_thresh, 1);
+        }
+      else if (dwfield->flags&INTERP_FIELD)
+        dwfield->weight_thresh = wfield->weight_thresh;
+      }
+
 /*-- For interpolated weight-maps, copy the background structure */
     if (dwfield && dwfield->flags&(INTERP_FIELD|BACKRMS_FIELD))
       copyback(dwfield->reffield, dwfield);
