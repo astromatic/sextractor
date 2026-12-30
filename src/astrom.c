@@ -68,7 +68,7 @@ void	initastrom(picstruct *field)
         wcs->dp2000 = 90.0;
         }
 
-      if (FLAG(obj2.theta1950) || FLAG(obj2.poserr_theta1950))
+      if (FLAG(obj2.dtheta1950))
         j2b(wcs->equinox, wcs->ap2000, wcs->dp2000, &wcs->ap1950, &wcs->dp1950);
       }
     }
@@ -138,7 +138,7 @@ void	astrom_pos(picstruct *field, objstruct *obj)
 		-sin(obj2->delta2000*DEG)*sin(obj2->deltas*DEG))
 		/(cos(obj2->delta2000*DEG)*cos(obj2->deltas*DEG));
           dd = dd<1.0? (dd>-1.0?acos(dd)/DEG:180.0) : 0.0;
-          obj2->dtheta2000 = (((da>0.0 && da<180.0) || da<-180.0)?-dd:dd);
+          obj2->dtheta2000 = (((da>0.0 && da<180.0) || da<-180.0)?dd:-dd);
           }
         if (FLAG(obj2.alpha1950))
           {
@@ -151,7 +151,7 @@ void	astrom_pos(picstruct *field, objstruct *obj)
 		-sin(obj2->delta1950*DEG)*sin(obj2->deltas*DEG))
 		/(cos(obj2->delta1950*DEG)*cos(obj2->deltas*DEG));
             dd = dd<1.0? (dd>-1.0?acos(dd)/DEG:180.0) : 0.0;
-            obj2->dtheta1950 = (((da>0.0 && da<180.0) || da<-180.0)?-dd:dd);
+            obj2->dtheta1950 = (((da>0.0 && da<180.0) || da<-180.0)?dd:-dd);
            }
           }
         }
